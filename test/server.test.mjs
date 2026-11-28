@@ -5,6 +5,8 @@ import { createServer } from 'node:net';
 import { once } from 'node:events';
 
 const syntheticIp = '192.0.2.123';
+const syntheticBody = 'synthetic-private-body-marker';
+const syntheticPath = 'synthetic-private-path-marker';
 let child, closed, base, output = '';
 
 before(async () => {
@@ -15,7 +17,7 @@ before(async () => {
   await new Promise((resolve, reject) => reservation.close(err => err ? reject(err) : resolve()));
   base = `http://127.0.0.1:${port}`;
   child = spawn(process.execPath, ['dist-server/server.js'], {
-    env: { ...process.env, PORT: String(port) },
+    env: { ...process.env, PORT: String(port), NODE_ENV: 'development' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   closed = new Promise(resolve => child.once('close', resolve));
@@ -38,6 +40,8 @@ after(async () => {
     await closed;
     assert.ok(!output.includes(syntheticIp), 'raw synthetic visitor IP must not appear in server logs');
     assert.doesNotMatch(output, /Express req\.ip|X-Forwarded-For \(/);
+    assert.ok(!output.includes(syntheticBody), 'request body must not appear in server logs');
+    assert.ok(!output.includes(syntheticPath), 'malformed URL must not appear in server logs');
   }
 });
 
@@ -82,4 +86,23 @@ test('real assets and the cookies navigation route remain available', async () =
   assert.equal(cookies.status, 200);
   assert.match(cookies.headers.get('content-type') ?? '', /text\/html/);
   await cookies.arrayBuffer();
+});
+
+test('static server does not parse unsupported JSON request bodies', async () => {
+  const response = await fetch(base + '/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{"' + syntheticBody + '":',
+  });
+  assert.equal(response.status, 404);
+  const body = await response.text();
+  assert.ok(!body.includes(syntheticBody));
+  assert.doesNotMatch(body, /SyntaxError|body-parser|node_modules/);
+});
+
+test('malformed URI has a generic 400 even in development mode', async () => {
+  const response = await fetch(base + '/' + syntheticPath + '/%E0%A4%A');
+  assert.equal(response.status, 400);
+  assert.equal(await response.text(), 'Bad request');
+  assert.ok(response.headers.has('content-security-policy'));
 });

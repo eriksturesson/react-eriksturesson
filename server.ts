@@ -1,4 +1,4 @@
-import express, { Request, Response } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import path from "path";
@@ -86,7 +86,6 @@ app.use((_req, res, next) => {
   next();
 });
 app.use(limiter);
-app.use(express.json({ limit: "1mb" }));
 
 // Keep runtime health independent of static files and intermediary caching.
 app.get("/health", (_req: Request, res: Response) => {
@@ -108,6 +107,19 @@ app.get("*", (req: Request, res: Response) => {
     return res.status(404).send("Not found");
   }
   res.sendFile(path.join(distPath, "index.html"));
+});
+
+// Static/navigation endpoints do not consume request bodies. Do not expose
+// Express's default error stack or log raw request-derived error objects.
+app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    return next(new Error("Response interrupted"));
+  }
+  if (err instanceof URIError) {
+    return res.status(400).send("Bad request");
+  }
+  console.error("Static server request failed");
+  return res.status(500).send("Internal server error");
 });
 
 const listenPort = Number(port);
