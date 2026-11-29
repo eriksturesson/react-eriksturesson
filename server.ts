@@ -7,13 +7,10 @@ import path from "path";
 // limiten - en enda sidladdning kan göra 20-40 sådana requests, vilket annars
 // gjorde att man fick 429 efter bara ett par sidbesök. /health undantas också
 // eftersom övervakningstjänster (t.ex. Uptime Kuma) pollar den regelbundet.
-const STATIC_FILE_PATTERN = /\.(js|css|map|png|jpe?g|gif|svg|ico|webp|avif|pdf|woff2?|ttf|eot|json|xml|txt)$/i;
-
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minuter
   max: 300, // Max 300 dokument-/navigeringsrequests per IP per 15 min
   message: "För många requests – försök igen senare.",
-  skip: (req) => req.path === "/health" || STATIC_FILE_PATTERN.test(req.path),
 });
 
 const app = express();
@@ -85,14 +82,28 @@ app.use((_req, res, next) => {
   res.setHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
   next();
 });
-app.use(limiter);
 
-// Keep runtime health independent of static files and intermediary caching.
+// The application serves only GET/HEAD. Do not consume arbitrary request bodies.
+app.use((req, res, next) => {
+  const hasBody = req.headers["transfer-encoding"] !== undefined ||
+    (req.headers["content-length"] !== undefined && Number(req.headers["content-length"]) !== 0);
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.set("Allow", "GET, HEAD");
+    if (hasBody) res.set("Connection", "close");
+    return res.status(405).send("Method not allowed");
+  }
+  if (hasBody) return res.set("Connection", "close").status(400).send("Request body not allowed");
+  next();
+});
+
+// Keep health independent of static files and intermediary caching.
 app.get("/health", (_req: Request, res: Response) => {
   res.set("Cache-Control", "no-store").status(200).json({ ok: true });
 });
 
-app.use(express.static(distPath));
+// Actual static files are exempt, not arbitrary URLs ending in a file extension.
+app.use(express.static(distPath, { dotfiles: "deny", index: false, redirect: false }));
+app.use(limiter);
 
 app.get("*", (req: Request, res: Response) => {
   // Existing files have already been served by express.static.
@@ -123,6 +134,13 @@ app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
 });
 
 const listenPort = Number(port);
-app.listen(listenPort, "0.0.0.0", () => {
+const server = app.listen(listenPort, "0.0.0.0", () => {
   console.log(`Server running on http://0.0.0.0:${listenPort}`);
+});
+server.requestTimeout = 10_000;
+server.headersTimeout = 5_000;
+// Reject 100-continue at the headers, instead of inviting an upload.
+server.on("checkContinue", (_req, res) => {
+  res.writeHead(417, { "Connection": "close", "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
+  res.end("Expectation failed");
 });
