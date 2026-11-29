@@ -29,8 +29,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-package-lock.json
 .firebaserc
 /.firebase/*
 /dist
 dist-server/
+
+*.tsbuildinfo

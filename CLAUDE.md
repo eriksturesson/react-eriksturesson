@@ -23,12 +23,12 @@ Single-page portfolio site with hero/About, portfolio/project cards, StudentNode
 - **Production server:** `server.ts`, compiled by `tsconfig.server.json` to `dist-server/server.js`. It serves `dist/`, exposes `/health`, applies Helmet CSP and navigation rate limiting. It is not SSR.
 - **Container publishing:** `.github/workflows/docker-publish.yml` builds multi-arch images and publishes GHCR tags including `sha-<commit>`.
 - **Production release:** `home-infra/k8s/environments/m70q/eriksturesson-se/values.yaml` pins the exact GHCR SHA tag + digest used by Helm on M70Q.
-- **Firebase:** client configuration remains in the repo and a Firebase Hosting workflow/resource may remain as fallback/legacy. Firebase is not the primary M70Q runtime.
+- **Firebase:** client configuration remains as reference, but the unused client SDK and database helper are removed; Firebase Hosting workflow/resource remains as fallback. Firebase is not the primary M70Q runtime.
 
 ## Commands
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 npm run build:server
@@ -102,7 +102,7 @@ For ordinary app changes:
 2. `npm run build`
 3. if `server.ts`, CSP, headers, rate limiting or health changed: `npm run build:server && node dist-server/server.js`, then verify `/` and `/health`
 
-There is no canonical comprehensive test suite in this repo, so build/typecheck and targeted runtime checks matter.
+Run `node --test test/server.test.mjs` after both builds. CI checks the committed lockfile and builds on Node 22/24/26. Production Docker runs Node 24 as a non-root user. Firebase live hosting is manual-only from master; never deploy it implicitly. Keep GitOps image promotion separate.
 
 ## Production/release guardrails
 

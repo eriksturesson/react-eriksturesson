@@ -1,62 +1,68 @@
 name: Kontroll
-
-# Enda definitionen av "håller det här?" i repot. Deploy-workflowsen anropar
-# den via `uses:` i stället för att kopiera stegen, så spärren och
-# PR-checken aldrig kan glida isär.
-#
-# Varför spärren ligger HÄR och inte bara i GitHubs inställningar: `needs:`
-# fungerar bara inom en och samma workflow, och master är oskyddad idag
-# ("Branch not protected", verifierat 2026-08-31). Repot är publikt, så
-# branch protection GÅR att slå på här till skillnad från de privata — men
-# det kräver Eriks egen inloggning och är ett komplement, inte ersättningen
-# (HOME-84).
-
 on:
   workflow_call:
   pull_request:
-    branches:
-      - master
+    branches: [master]
   workflow_dispatch:
-
-# Egen prefix i gruppnamnet, INTE bara github.workflow: i en anropad
-# workflow resolvar github.workflow till ANROPARENS namn. Utan prefixet
-# hamnar den här i samma concurrency-grupp som den som anropade den och
-# avbryter sin egen anropare med cancel-in-progress — körningen blir röd
-# utan att ett enda steg körts. Hände i sturessonholding-se först.
+permissions:
+  contents: read
 concurrency:
   group: kontroll-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   check:
     runs-on: ubuntu-latest
-
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: "20"
-          # INGEN `cache: "npm"`, och npm install nedan i stället för npm ci.
-          # package-lock.json är gitignorerad i det här repot, och båda
-          # kräver en lockfil — se firebase-deploy.yml för hela historien.
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build project
-        run: npm run build
-
-      # Vite transpilerar utan att typkolla, så `npm run build` ensamt
-      # släpper igenom typfel. CLAUDE.md konstaterar att "CI won't catch a
-      # type error for you" — det här steget är svaret på just den meningen.
-      - name: Typkontroll
-        run: npx tsc --noEmit
-
-      - name: Build Express server
-        run: npm run build:server
-
-      - name: Server privacy and health regression tests
-        run: node --test test/server.test.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - run: npx --no-install tsc --noEmit
+      - run: npm run build:server
+      - run: node --test test/server.test.mjs
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build local image only (no push)
+        run: docker build -t site-smoke:ci .
+      - name: Verify non-root image and HTTP endpoints
+        run: |
+          set -eu
+          test "$(docker inspect --format '{{.Config.User}}' site-smoke:ci)" = node
+          docker run --rm --entrypoint node site-smoke:ci -e 'if(process.getuid()===0||process.versions.node.split(".")[0]!=="24")process.exit(1)'
+          docker run -d --name site-smoke -p 127.0.0.1:3009:3009 site-smoke:ci
+          trap 'docker rm -f site-smoke >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3009/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3009/health | grep -F '{"ok":true}'
+          curl -fsS -D "$RUNNER_TEMP/headers.txt" -o /dev/null http://127.0.0.1:3009/
+          grep -qi '^content-security-policy:' "$RUNNER_TEMP/headers.txt"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3009/missing-ci.js)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3009/)" = 405
+          docker exec site-smoke npm ls --omit=dev --depth=0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Generate server runtime SBOM
+        run: npm sbom --package-lock-only --omit=dev --sbom-format=cyclonedx > "$RUNNER_TEMP/sbom.cdx.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: server-runtime-sbom
+          path: ${{ runner.temp }}/sbom.cdx.json
+          retention-days: 7
