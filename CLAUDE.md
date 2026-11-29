@@ -28,7 +28,7 @@ Single-page portfolio site with hero/About, portfolio/project cards, StudentNode
 ## Commands
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 npm run build:server
@@ -102,7 +102,7 @@ For ordinary app changes:
 2. `npm run build`
 3. if `server.ts`, CSP, headers, rate limiting or health changed: `npm run build:server && node dist-server/server.js`, then verify `/` and `/health`
 
-There is no canonical comprehensive test suite in this repo, so build/typecheck and targeted runtime checks matter.
+Run `node --test test/server.test.mjs` after both builds. CI checks the committed lockfile and builds on Node 22/24/26. Production Docker runs Node 24 as a non-root user. Firebase live hosting is manual-only from master; never deploy it implicitly. Keep GitOps image promotion separate.
 
 ## Production/release guardrails
 
