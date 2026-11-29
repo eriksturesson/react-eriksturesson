@@ -3,10 +3,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import path from "path";
 
-// Statiska filer (JS-chunks, bilder, PDF:er, fonter m.m.) ska inte räknas mot
-// limiten - en enda sidladdning kan göra 20-40 sådana requests, vilket annars
-// gjorde att man fick 429 efter bara ett par sidbesök. /health undantas också
-// eftersom övervakningstjänster (t.ex. Uptime Kuma) pollar den regelbundet.
+// Limit navigation and missing assets; actual static files and health are served first.
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minuter
   max: 300, // Max 300 dokument-/navigeringsrequests per IP per 15 min
