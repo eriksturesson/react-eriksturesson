@@ -24,6 +24,9 @@ on:
       - ".github/workflows/docker-publish.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -37,6 +40,8 @@ jobs:
 
   build-and-push:
     needs: check
+    # Manual dispatch from another branch must never overwrite the production alias.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: dockerProduction
     permissions:
@@ -45,7 +50,9 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # `npm install && npm run build` stod tidigare här. Dockerfilen gör om
       # exakt samma sak inne i containern, och det är den builden som hamnar i
@@ -66,6 +73,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push multi-arch Docker image
+        id: image
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -78,3 +86,10 @@ jobs:
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Record immutable image identity
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          set -eu
+          printf '%s\n' "$IMAGE_DIGEST" | grep -Eq '^sha256:[a-f0-9]{64}$'
+          printf '### Immutable GHCR image\n\n`ghcr.io/eriksturesson/eriksturesson:sha-%s@%s`\n' "$GITHUB_SHA" "$IMAGE_DIGEST" >> "$GITHUB_STEP_SUMMARY"
