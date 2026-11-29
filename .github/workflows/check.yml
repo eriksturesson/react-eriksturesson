@@ -23,15 +23,46 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
-      - name: Bootstrap lockfile (temporary, before merge)
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          if [ "${{ matrix.node }}" = "22" ]; then
-            node -e 'const fs = require("node:fs"); for (const line of fs.readFileSync("package-lock.json", "utf8").trimEnd().split("\n")) console.log("LOCKFILE_JSON:" + line)'
-          fi
+          cache: npm
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: npx --no-install tsc --noEmit
       - run: npm run build:server
       - run: node --test test/server.test.mjs
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build local image only (no push)
+        run: docker build -t site-smoke:ci .
+      - name: Verify non-root image and HTTP endpoints
+        run: |
+          set -eu
+          test "$(docker inspect --format '{{.Config.User}}' site-smoke:ci)" = node
+          docker run --rm --entrypoint node site-smoke:ci -e 'if(process.getuid()===0||process.versions.node.split(".")[0]!=="24")process.exit(1)'
+          docker run -d --name site-smoke -p 127.0.0.1:3009:3009 site-smoke:ci
+          trap 'docker rm -f site-smoke >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3009/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3009/health | grep -F '{"ok":true}'
+          curl -fsS -D "$RUNNER_TEMP/headers.txt" -o /dev/null http://127.0.0.1:3009/
+          grep -qi '^content-security-policy:' "$RUNNER_TEMP/headers.txt"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3009/missing-ci.js)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3009/)" = 405
+          docker exec site-smoke npm ls --omit=dev --depth=0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Generate server runtime SBOM
+        run: npm sbom --package-lock-only --omit=dev --sbom-format=cyclonedx > "$RUNNER_TEMP/sbom.cdx.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: server-runtime-sbom
+          path: ${{ runner.temp }}/sbom.cdx.json
+          retention-days: 7
