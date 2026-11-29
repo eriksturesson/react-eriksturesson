@@ -2,24 +2,8 @@ name: Deploy to Firebase Hosting
 
 # Publikt repo — se docker-publish.yml, minuterna är fria här.
 
+# Firebase is fallback-only; never deploy it as a side effect of a master merge.
 on:
-  push:
-    branches:
-      - master
-    # Hostingen serverar bara frontend-bundlen; server.ts och Dockerfile
-    # påverkar containern, inte det som ligger på Firebase.
-    paths:
-      - "src/**"
-      - "public/**"
-      - "index.html"
-      - "package.json"
-      - "package-lock.json"
-      - "tsconfig.json"
-      - "vite.config.ts"
-      - "firebase.json"
-      - "database.rules.json"
-      - "storage.rules"
-      - ".github/workflows/firebase-deploy.yml"
   workflow_dispatch:
 
 concurrency:
@@ -47,23 +31,18 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
-          # INGEN `cache: "npm"` här, och inget `npm ci` nedan. Båda kräver en
-          # lockfil i repot, och package-lock.json är gitignorerad här — den
-          # finns bara lokalt. setup-node failar då direkt med "Dependencies
-          # lock file is not found", vilket är precis vad som hände 2026-08-17.
-          #
-          # Vill man ha determinism och cache är fixen att börja spåra
-          # lockfilen (ta bort raden ur .gitignore och committa den), inte att
-          # lägga tillbaka de här två raderna.
+          node-version: "24"
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci --ignore-scripts
 
       - name: Build project
         run: npm run build
