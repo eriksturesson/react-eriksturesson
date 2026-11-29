@@ -23,7 +23,7 @@ Single-page portfolio site with hero/About, portfolio/project cards, StudentNode
 - **Production server:** `server.ts`, compiled by `tsconfig.server.json` to `dist-server/server.js`. It serves `dist/`, exposes `/health`, applies Helmet CSP and navigation rate limiting. It is not SSR.
 - **Container publishing:** `.github/workflows/docker-publish.yml` builds multi-arch images and publishes GHCR tags including `sha-<commit>`.
 - **Production release:** `home-infra/k8s/environments/m70q/eriksturesson-se/values.yaml` pins the exact GHCR SHA tag + digest used by Helm on M70Q.
-- **Firebase:** client configuration remains in the repo and a Firebase Hosting workflow/resource may remain as fallback/legacy. Firebase is not the primary M70Q runtime.
+- **Firebase:** client configuration remains as reference, but the unused client SDK and database helper are removed; Firebase Hosting workflow/resource remains as fallback. Firebase is not the primary M70Q runtime.
 
 ## Commands
 
