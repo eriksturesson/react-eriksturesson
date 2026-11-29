@@ -7,7 +7,7 @@ The application is a React + TypeScript/Vite frontend served in production by a 
 ## Local development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -46,3 +46,9 @@ Older documentation and branches that describe M70Q/Pi nodes pulling mutable Doc
 A Firebase Hosting workflow/resource may remain as a fallback path. It is not the primary M70Q runtime; cloud/fallback retirement decisions should be made from current dependency/runtime evidence rather than old docs.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the repository-level architecture and `home-infra/docs/canonical-runtime-map.md` for the cross-system source-of-truth map.
+
+## Runtime and security verification
+
+Use Node 24 for the non-root Docker runtime; CI tests Node 22/24/26 with the committed npm lockfile. Only Express, its rate limiter and Helmet are installed in the production image; frontend and build tooling are build dependencies. The unused security-reporter and react-helmet packages are no longer installed (the portfolio references to the security-reporter project are unchanged). Use the separate reporter project for audit tooling. HTTP tests cover CSP hashes, health, missing assets, request bodies and navigation limits. Trust-proxy topology still requires real M70Q verification; no change to proxy trust or GitOps release identity is made here.
+
+Firebase live hosting is explicitly manual-only from master: no automatic fallback deployment on app changes. Existing Firebase project, staging workflow and credentials are not changed. GHCR publishing and home-infra immutable image promotion remain distinct steps.
