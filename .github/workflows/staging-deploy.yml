@@ -16,6 +16,9 @@ on:
       - staging
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -24,11 +27,15 @@ jobs:
   # Samma kontroll som gäller mot master. En staging som deployar trasig
   # kod är inte en testmiljö, den är en andra plats felet syns på.
   check:
+    if: github.ref == 'refs/heads/staging'
     uses: ./.github/workflows/check.yml
 
   deploy-staging:
     needs: check
+    # Only the staging branch may obtain preview deployment credentials.
+    if: github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: dockerProduction
 
     steps:
