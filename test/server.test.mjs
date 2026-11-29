@@ -1,7 +1,8 @@
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:net';
+import { createServer, createConnection } from 'node:net';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 
 const syntheticIp = '192.0.2.123';
@@ -94,7 +95,8 @@ test('static server does not parse unsupported JSON request bodies', async () =>
     headers: { 'Content-Type': 'application/json' },
     body: '{"' + syntheticBody + '":',
   });
-  assert.equal(response.status, 404);
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('allow'), 'GET, HEAD');
   const body = await response.text();
   assert.ok(!body.includes(syntheticBody));
   assert.doesNotMatch(body, /SyntaxError|body-parser|node_modules/);
@@ -105,4 +107,48 @@ test('malformed URI has a generic 400 even in development mode', async () => {
   assert.equal(response.status, 400);
   assert.equal(await response.text(), 'Bad request');
   assert.ok(response.headers.has('content-security-policy'));
+});
+
+test('built inline executable scripts match the CSP hashes', async () => {
+  const response = await fetch(base);
+  const csp = response.headers.get('content-security-policy');
+  const html = await response.text();
+  const inline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(([, attrs, content]) => !/\bsrc\s*=/.test(attrs) && !/application\/ld\+json/i.test(attrs) && content.trim());
+  assert.ok(inline.length >= 2);
+  for (const [, , content] of inline) {
+    const hash = createHash('sha256').update(content).digest('base64');
+    assert.ok(csp.includes("'sha256-" + hash + "'"), "Missing CSP hash");
+  }
+});
+
+test('declared GET bodies and Expect are rejected without reading the body', async () => {
+  const port = Number(new URL(base).port);
+  for (const [header, code] of [['Content-Length: 1000000',400], ['Transfer-Encoding: chunked',400], ['Content-Length: 10\r\nExpect: 100-continue',417]]) {
+    const response = await new Promise((resolve, reject) => {
+      const socket = createConnection({host:'127.0.0.1',port});
+      let raw = '';
+      socket.setEncoding('utf8');
+      socket.setTimeout(3000, () => socket.destroy(Error('Response did not close')));
+      socket.on('error',reject);
+      socket.on('data',chunk => raw += chunk);
+      socket.on('end',() => resolve(raw));
+      socket.on('connect',() => socket.write('GET /health HTTP/1.1\r\nHost: localhost\r\n' + header + '\r\n\r\n'));
+    });
+    assert.match(response, new RegExp('^HTTP/1\\.1 '+code+' '));
+    assert.match(response, /\r\nconnection: close\r\n/i);
+    assert.doesNotMatch(response, /HTTP\/1\.1 100 Continue/);
+  }
+});
+
+test('missing asset extensions cannot bypass navigation rate limiting', async () => {
+  const headers = {'X-Forwarded-For':'192.0.2.199'};
+  for (let i=0; i<300; i++) {
+    const response = await fetch(base + '/missing-rate-test-' + i + '.js', {headers});
+    assert.equal(response.status, 404);
+    await response.arrayBuffer();
+  }
+  const denied = await fetch(base + '/missing-rate-test-301.js', {headers});
+  assert.equal(denied.status,429);
+  assert.equal((await fetch(base + '/favicon.ico',{headers})).status,200);
+  assert.equal((await fetch(base + '/health',{headers})).status,200);
 });
