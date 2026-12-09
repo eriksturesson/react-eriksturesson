@@ -39,7 +39,7 @@
     "@emotion/react": "^11.10.4",
     "@emotion/styled": "^11.10.4",
     "@mui/icons-material": "^5.10.9",
-    "@mui/lab": "^5.0.0-alpha.97",
+    "@mui/lab": "^6.0.0-dev.20240529-082515-213b5e33ab",
     "@mui/material": "^5.10.9",
     "@types/express": "^5.0.2",
     "@types/node": "^22.15.18",
