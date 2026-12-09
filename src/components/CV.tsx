@@ -43,13 +43,27 @@ const CVSection = () => {
       id="CV"
       sx={{ px: 4, py: 8 }}
     >
-      <Typography variant="h4" align="center" gutterBottom fontWeight="bold">
+      <Typography variant="h4" align="center" gutterBottom sx={{
+        fontWeight: "bold"
+      }}>
         CV
       </Typography>
 
-      <Grid container spacing={4} justifyContent="center">
+      <Grid container spacing={4} sx={{
+        justifyContent: "center"
+      }}>
         {cvs.map((cv) => (
-          <Grid item xs={12} sm={6} md={3} key={cv.title} display="flex" justifyContent="center">
+          <Grid
+            key={cv.title}
+            size={{
+              xs: 12,
+              sm: 6,
+              md: 3
+            }}
+            sx={{
+              display: "flex",
+              justifyContent: "center"
+            }}>
             <Box
               sx={{
                 p: 3,
@@ -68,7 +82,13 @@ const CVSection = () => {
               <Typography variant="h6" sx={{ wordBreak: "break-word" }} gutterBottom>
                 {cv.title}
               </Typography>
-              <Box display="flex" flexDirection="row" gap={2} justifyContent="center">
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "row",
+                  gap: 2,
+                  justifyContent: "center"
+                }}>
                 <Button variant="contained" color="success" href={cv.swe} download startIcon={<DownloadRoundedIcon />}>
                   Spara (Sv)
                 </Button>

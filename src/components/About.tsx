@@ -41,8 +41,17 @@ export default function About() {
         scale: { type: "spring", visualDuration: 0.4, bounce: 0.3 },
       }}
     >
-      <Grid container width="100%" spacing={2} px={2} py={2} textAlign={"center"} justifyContent="center">
-        <Grid item xs={12}>
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          width: "100%",
+          px: 2,
+          py: 2,
+          textAlign: "center",
+          justifyContent: "center"
+        }}>
+        <Grid size={12}>
           <Typography
             variant={windowWidth < responsiveWidthLimit ? "h4" : "h2"}
             component={windowWidth < responsiveWidthLimit ? "h4" : "h2"}
@@ -58,7 +67,7 @@ export default function About() {
             skapa tekniska lösningar som möter både affärs- och användarbehov.
           </Typography>
         </Grid>
-        <Grid item xs={12}>
+        <Grid size={12}>
           <Button
             variant="contained"
             color="info"
@@ -70,7 +79,7 @@ export default function About() {
           </Button>
         </Grid>
         <Divider />
-        <Grid item xs={12}>
+        <Grid size={12}>
           <Typography
             variant={windowWidth < responsiveWidthLimit ? "h4" : "h2"}
             component={windowWidth < responsiveWidthLimit ? "h4" : "h2"}
@@ -78,7 +87,12 @@ export default function About() {
             Levande fritidsprojekt
           </Typography>
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 4
+          }}>
           <Card elevation={5} sx={{ p: 2 }}>
             <Typography variant="h5" component="h5">
               Event Landing pages
@@ -116,7 +130,12 @@ export default function About() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 4
+          }}>
           <Card elevation={5} sx={{ p: 2 }}>
             <Typography variant="h5">NPM Paket</Typography>
             <Typography component="cite">Paket för utvecklare att hantera error i NodeJS / TypeScript.</Typography>
@@ -124,14 +143,18 @@ export default function About() {
               <Typography variant="h3" component="h3">
                 backend-error
               </Typography>
-              <Box mb={1}>
+              <Box sx={{
+                mb: 1
+              }}>
                 <img
                   style={{ width: 200 }}
                   src="https://img.shields.io/npm/dy/backend-error?style=flat-square"
                   alt="npm downloads"
                 />
               </Box>
-              <Box mb={2}>
+              <Box sx={{
+                mb: 2
+              }}>
                 <img src="https://img.shields.io/npm/v/backend-error?style=flat-square" alt="npm version" />
               </Box>
             </CardContent>
@@ -160,7 +183,12 @@ export default function About() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 4
+          }}>
           <Card elevation={5} sx={{ p: 2 }}>
             <Typography variant="h5">NPM Paket</Typography>
             <Typography component="cite">Automatiserad CLI för säkerhetsanalys av Node.js-projekt.</Typography>
@@ -168,14 +196,18 @@ export default function About() {
               <Typography variant="h3" component="h3">
                 security-reporter
               </Typography>
-              <Box mb={1}>
+              <Box sx={{
+                mb: 1
+              }}>
                 <img
                   style={{ width: 200 }}
                   src="https://img.shields.io/npm/dy/security-reporter?style=flat-square"
                   alt="npm downloads"
                 />
               </Box>
-              <Box mb={2}>
+              <Box sx={{
+                mb: 2
+              }}>
                 <img src="https://img.shields.io/npm/v/security-reporter?style=flat-square" alt="npm version" />
               </Box>
             </CardContent>
@@ -253,7 +285,12 @@ export default function About() {
           </Card>
         </Grid> */}
 
-        <Grid item xs={12} sm={12} md={4}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 12,
+            md: 4
+          }}>
           <Card elevation={5} sx={{ p: 2 }}>
             <Typography variant="h5" component="h5">
               Denna hemsida

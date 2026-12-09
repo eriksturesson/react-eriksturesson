@@ -51,7 +51,12 @@ export default function PortfolioCard({
         <Stack direction="column" sx={{ width: "100%" }}>
           {Object.entries(item.tags).map(([category, tags], index) => (
             <Box key={category}>
-              <Stack direction="row" flexWrap="wrap" gap={0.5}>
+              <Stack
+                direction="row"
+                sx={{
+                  flexWrap: "wrap",
+                  gap: 0.5
+                }}>
                 {tags.map((tag: string) => (
                   <Chip
                     key={`${category}-${tag}`}
