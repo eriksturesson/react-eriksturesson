@@ -19,7 +19,7 @@ import { projectCardItems } from "../data/projectItems";
 import { ProjectCardItem } from "../types/projects";
 import { ModalForProjectItems } from "./ProjectModal";
 
-export default function ProjectTimeline(): JSX.Element {
+export default function ProjectTimeline() {
   const theme = useTheme();
   const matches = useMediaQuery(theme.breakpoints.up(700));
   const [selectedItem, setSelectedItem] = useState<ProjectCardItem | null>(null);
