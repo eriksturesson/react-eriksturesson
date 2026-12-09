@@ -89,7 +89,9 @@ export default function ProjectTimeline() {
                             <Typography gutterBottom variant="h5" component="div">
                               {cardObject.headerText}
                             </Typography>
-                            <Typography variant="body2" color="text.primary">
+                            <Typography variant="body2" sx={{
+                              color: "text.primary"
+                            }}>
                               {cardObject.descriptionText}
                             </Typography>
                           </CardContent>

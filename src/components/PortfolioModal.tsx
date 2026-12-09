@@ -50,7 +50,12 @@ export default function PortfolioModal({ open, item, onClose }: Props) {
               <Stack direction="column" sx={{ width: "100%" }}>
                 {Object.entries(item.tags).map(([category, tags], index) => (
                   <Box key={category}>
-                    <Stack direction="row" flexWrap="wrap" gap={0.5}>
+                    <Stack
+                      direction="row"
+                      sx={{
+                        flexWrap: "wrap",
+                        gap: 0.5
+                      }}>
                       {tags.map((tag: string) => (
                         <Chip
                           key={`${category}-${tag}`}
@@ -67,7 +72,9 @@ export default function PortfolioModal({ open, item, onClose }: Props) {
               </Stack>
               <Divider sx={{ pt: 2, mb: 2 }} />
               {item.modal.media && item.modal.media.length > 0 && (
-                <Box mt={2}>
+                <Box sx={{
+                  mt: 2
+                }}>
                   {/* Example to show images in the modal */}
                   {item.modal.media.map((mediaItem, idx) => (
                     <Box key={idx} sx={{ mb: 2 }}>
@@ -80,7 +87,12 @@ export default function PortfolioModal({ open, item, onClose }: Props) {
                   ))}
                 </Box>
               )}
-              <Box mt={3} display="flex" justifyContent="space-between">
+              <Box
+                sx={{
+                  mt: 3,
+                  display: "flex",
+                  justifyContent: "space-between"
+                }}>
                 <Button onClick={onClose} variant="contained" color="error">
                   Stäng
                 </Button>

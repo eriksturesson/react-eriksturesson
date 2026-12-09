@@ -1,4 +1,4 @@
-import { BusinessCenterOutlined, Instagram, LinkedIn, YouTube } from "@mui/icons-material/";
+import { BusinessCenterOutlined, Instagram, LinkedIn, YouTube } from "@mui/icons-material";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import DescriptionIcon from "@mui/icons-material/Description"; // För CV
 import FolderIcon from "@mui/icons-material/Folder"; // För Portfolio
@@ -14,7 +14,13 @@ function Footer() {
   const currentYear = new Date().getFullYear();
   return (
     <Grid container sx={{ backgroundColor: "lightgray", p: 4 }}>
-      <Grid item xs={12} md={12} lg={4} sx={{ textAlign: "center", pb: "2rem" }}>
+      <Grid
+        sx={{ textAlign: "center", pb: "2rem" }}
+        size={{
+          xs: 12,
+          md: 12,
+          lg: 4
+        }}>
         <Typography variant="h6" component="div" sx={{ flexGrow: 1, pb: "1rem" }}>
           Kontakt:
         </Typography>
@@ -45,10 +51,6 @@ function Footer() {
         </Typography>
       </Grid>
       <Grid
-        item
-        xs={12}
-        md={12}
-        lg={4}
         sx={{
           textAlign: "center",
           pb: "2rem",
@@ -56,7 +58,11 @@ function Footer() {
           borderRight: { lg: "solid", md: "none" },
           borderColor: { lg: "white", md: "transparent" }, // Vita gränser på lg och transparent på md/xs
         }}
-      >
+        size={{
+          xs: 12,
+          md: 12,
+          lg: 4
+        }}>
         <Typography variant="h6" component="div" sx={{ flexGrow: 1, pb: "1rem" }}>
           Hitta:
         </Typography>
@@ -106,7 +112,13 @@ function Footer() {
           />
         </BottomNavigation>
       </Grid>
-      <Grid item xs={12} md={12} lg={4} sx={{ textAlign: "center", pb: "2rem" }}>
+      <Grid
+        sx={{ textAlign: "center", pb: "2rem" }}
+        size={{
+          xs: 12,
+          md: 12,
+          lg: 4
+        }}>
         <Typography variant="h6" component="div" sx={{ flexGrow: 1, pb: "1rem" }}>
           Sociala medier:
         </Typography>
@@ -135,15 +147,13 @@ function Footer() {
         </BottomNavigation>
       </Grid>
       <Grid
-        item
-        xs={12}
         style={{
           display: "flex",
           color: "white",
           justifyContent: "center",
           alignItems: "center",
         }}
-      >
+        size={12}>
         <Typography variant="caption">Copyright © {currentYear} eriksturesson.se</Typography>
       </Grid>
     </Grid>

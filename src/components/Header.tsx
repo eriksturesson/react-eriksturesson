@@ -98,7 +98,9 @@ function Header() {
       </video> */}
       <Box style={overlayBackgroundStyle}>
         {/* Text overlay */}
-        <Box style={textOverlayStyle} color={"white"}>
+        <Box style={textOverlayStyle} sx={{
+          color: "white"
+        }}>
           <Container>
             <Typography
               variant={windowWidth < responsiveWidthLimit ? "h5" : "h2"}

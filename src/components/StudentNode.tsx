@@ -32,7 +32,9 @@ export default function StudentNode() {
       }}
     >
       <Box sx={{ textAlign: "center", mb: 4 }}>
-        <Typography variant="h4" gutterBottom fontWeight="bold">
+        <Typography variant="h4" gutterBottom sx={{
+          fontWeight: "bold"
+        }}>
           Student Node AB
         </Typography>
         <Typography variant="h5" gutterBottom sx={{ pr: "2rem", pl: "2rem" }}>

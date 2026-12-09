@@ -93,7 +93,9 @@ export default function Portfolio() {
       {selectedItem && <PortfolioHelmet selectedItem={selectedItem} />}
 
       <Box sx={{ textAlign: "center", mb: 4 }}>
-        <Typography variant="h4" gutterBottom fontWeight="bold">
+        <Typography variant="h4" gutterBottom sx={{
+          fontWeight: "bold"
+        }}>
           Portfolio
         </Typography>
         {/* <Typography variant="caption" component="i">
@@ -101,24 +103,45 @@ export default function Portfolio() {
         </Typography> */}
       </Box>
       {/* Render Tag Filters */}
-      <Box mb={4} sx={{ textAlign: "center" }}>
-        <Typography variant="body1" fontWeight="bold" mb={1} align="center">
+      <Box
+        sx={{
+          mb: 4,
+          textAlign: "center"
+        }}>
+        <Typography
+          variant="body1"
+          align="center"
+          sx={{
+            fontWeight: "bold",
+            mb: 1
+          }}>
           Filtrera på{" "}
-          <Typography component="span" color="green" fontWeight="bold">
+          <Typography component="span" color="green" sx={{
+            fontWeight: "bold"
+          }}>
             Techstack
           </Typography>
           ,{" "}
-          <Typography component="span" color="blue" fontWeight="bold">
+          <Typography component="span" color="blue" sx={{
+            fontWeight: "bold"
+          }}>
             Arkitektur
           </Typography>
           , eller{" "}
-          <Typography component="span" sx={{ color: "#b45309" }} fontWeight="bold">
+          <Typography
+            component="span"
+            sx={{
+              fontWeight: "bold",
+              color: "#b45309"
+            }}>
             Produktfokus
           </Typography>
         </Typography>
 
         {categories.map((category) => (
-          <Box mb={2} key={category.name}>
+          <Box key={category.name} sx={{
+            mb: 2
+          }}>
             {/* Animerar hela kategorin när den först blir synlig */}
             <motion.div
               initial="hidden"
@@ -133,7 +156,14 @@ export default function Portfolio() {
                 },
               }}
             >
-              <Stack direction="row" flexWrap="wrap" justifyContent="center" alignItems="center" gap={1}>
+              <Stack
+                direction="row"
+                sx={{
+                  flexWrap: "wrap",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  gap: 1
+                }}>
                 {category.tags.map((tag) => {
                   const tagKey = `${category.name}-${tag}`;
                   return (
@@ -162,9 +192,17 @@ export default function Portfolio() {
       </Box>
 
       {/* Filtered Portfolio Items */}
-      <Grid container spacing={4} justifyContent="center">
+      <Grid container spacing={4} sx={{
+        justifyContent: "center"
+      }}>
         {filterPortfolioItems(portfolioItems).map((item, index) => (
-          <Grid item xs={12} sm={6} md={4} key={index}>
+          <Grid
+            key={index}
+            size={{
+              xs: 12,
+              sm: 6,
+              md: 4
+            }}>
             <motion.div
               initial="hidden"
               whileInView="visible"

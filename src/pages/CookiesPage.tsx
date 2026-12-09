@@ -61,13 +61,13 @@ export default function CookiesPage() {
         <Typography variant="h3" component="h1" gutterBottom>
           Kakor (cookies)
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Den här webbplatsen använder kakor. Nödvändiga kakor krävs för att
           sajten ska fungera. Statistik- och marknadsföringskakor används bara
           om du ger samtycke. Standardläget är att analys och marknadsföring är
           avstängda tills du godkänner dem (Google Consent Mode v2).
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 2 }}>
           Du kan när som helst ändra eller återkalla ditt val. Samtycket
           hanteras av Cookiebot — vi lagrar inga egna cookiepreferenser i
           appen.
@@ -83,7 +83,7 @@ export default function CookiesPage() {
         <Typography variant="h5" component="h2" gutterBottom>
           Cookie Declaration
         </Typography>
-        <Typography paragraph color="text.secondary">
+        <Typography sx={{ mb: 2, color: "text.secondary" }}>
           Listan nedan kommer från Cookiebots scan av den här domänen (namn,
           leverantör, ändamål och varaktighet). Mer om kakor finns hos{" "}
           <Link
