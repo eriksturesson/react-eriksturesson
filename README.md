@@ -21,6 +21,16 @@ npm run start:server
 
 `src/config.ts` contains Firebase client configuration and is deliberately committed; it is not treated as a secret. The site does not use Firebase as its primary production runtime.
 
+## CV files
+
+All eight CV files in `public/` (four roles, Swedish and English) are built from one source, `cv/content.mjs`. Edit the text there and run:
+
+```bash
+npm run cv
+```
+
+It needs Chrome or Edge on the computer. Nothing is written if a text does not fit its page. Do not edit the PDF files by hand.
+
 ## Production
 
 The canonical production runtime is declared in [`eriksturesson/home-infra`](https://github.com/eriksturesson/home-infra):
