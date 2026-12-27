@@ -6,6 +6,11 @@ import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 const CVSection = () => {
   const cvs = [
     {
+      title: "Teknisk projektledare / IT-projektledare / Technical Project Manager / IT Project Manager",
+      swe: "/CV%20[SV]%20-%20Erik%20Sturesson%20-%20Teknisk%20projektledare%20%20IT-projektledare.pdf",
+      eng: "/CV%20[Eng]%20-%20Technical%20Project%20Manager%20%20IT%20Project%20Manager.pdf",
+    },
+    {
       title: "Teknisk produkt- & digitaliseringsledare / Head of Product & Digitalization Manager",
       swe: "/CV%20[SV]%20-%20Teknisk%20produkt-%20&%20digitaliseringsledare.pdf",
       eng: "/CV%20[Eng]%20-%20Head%20of%20Product%20_%20Digitalization%20Manager.pdf",
@@ -19,11 +24,6 @@ const CVSection = () => {
       title: "Produktägare / Produktledare / Product Owner / Product Manager",
       swe: "/CV%20[SV]%20-%20Erik%20Sturesson%20-%20Produktägare%20_%20Produktledare.pdf",
       eng: "/CV%20[Eng]%20-%20Erik%20Sturesson%20-%20Product%20Owner%20_%20Product%20Manager.pdf",
-    },
-    {
-      title: "Teknisk projektledare / IT-projektledare / Technical Project Manager / IT Project Manager",
-      swe: "/CV%20[SV]%20-%20Erik%20Sturesson%20-%20Teknisk%20projektledare%20%20IT-projektledare.pdf",
-      eng: "/CV%20[Eng]%20-%20Technical%20Project%20Manager%20%20IT%20Project%20Manager.pdf",
     },
   ];
 
