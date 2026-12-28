@@ -102,7 +102,7 @@ app.get("/health", (_req: Request, res: Response) => {
 app.use(express.static(distPath, { dotfiles: "deny", index: false, redirect: false }));
 app.use(limiter);
 
-app.get("*", (req: Request, res: Response) => {
+app.get("/{*splat}", (req: Request, res: Response) => {
   // Existing files have already been served by express.static.
   // Do not return successful HTML for a missing or ignored asset.
   let requestedPath: string;

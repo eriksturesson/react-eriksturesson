@@ -1,0 +1,26 @@
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 10.2pt/1.4 Cambria, "Times New Roman", serif; color: #3f3f3b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; display: flex; break-after: page; }
+.page:last-of-type { break-after: auto; }
+aside { width: 74mm; height: 297mm; padding: 11mm 7mm 8mm 8mm; background: #d9e6f4; overflow: hidden; }
+main { width: 136mm; height: 297mm; padding: 13mm 11mm 8mm 9mm; overflow: hidden; }
+aside img { display: block; width: 50mm; height: 50mm; margin: 0 auto 6mm; border-radius: 50%; object-fit: cover; }
+h1, h2, h4, .role, .place { font-family: "Segoe UI", Arial, sans-serif; }
+h1 { font-family: Georgia, serif; font-size: 27pt; line-height: 1.08; letter-spacing: 1px; }
+.role { margin: 2.5mm 0 4.5mm; font-size: 12.5pt; letter-spacing: .6px; text-transform: uppercase; }
+h2 { font-size: 12pt; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+aside h2 { margin: 6mm 0 2mm; }
+aside h2:first-child { margin-top: 0; }
+main h2 { margin: 6mm 0 3mm; padding-bottom: 1mm; border-bottom: .3mm solid #9dbbd9; font-size: 14pt; }
+main h2:first-child { margin-top: 0; }
+article { margin-bottom: 4.6mm; break-inside: avoid; }
+h3 { font-size: 11.5pt; line-height: 1.25; }
+h4 { margin-top: 2.6mm; font-size: 9.2pt; font-weight: 600; }
+.place { margin-bottom: 1.4mm; font-size: 9.6pt; color: #55554f; }
+.stack { margin-bottom: 1.2mm; font-style: italic; font-size: 9pt; }
+ul { padding-left: 4.5mm; }
+li { margin-bottom: .9mm; }
+aside p { margin-bottom: 2mm; overflow-wrap: anywhere; }
+a { color: inherit; white-space: nowrap; }
+.links { font-size: 9.4pt; }
